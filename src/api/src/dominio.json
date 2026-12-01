@@ -1,0 +1,25 @@
+{
+  "grupo": 8,
+  "slug": "radiou",
+  "nombre": "RadioU",
+  "dominio": "Plataforma de la emisora universitaria",
+  "lema": "La emisora en línea, con los oyentes pidiendo su música.",
+  "color": "#e07a00",
+  "recurso": {
+    "plural": "Programas",
+    "singular": "Programa",
+    "nombre": "Programa",
+    "detalle": "Horario",
+    "categoria": "Formato",
+    "cantidad": "Solicitudes recibidas"
+  },
+  "accion": {
+    "boton": "Pedir canción",
+    "plural": "Solicitudes musicales",
+    "persona": "Oyente y canción",
+    "modo": "sumar_uno",
+    "unico": false,
+    "anonimo": false,
+    "monto": null
+  }
+}
