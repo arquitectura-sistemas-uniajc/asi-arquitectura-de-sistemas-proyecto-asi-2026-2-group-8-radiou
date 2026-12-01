@@ -13,7 +13,7 @@ La API escucha en el 3000 y PostgreSQL en el 5432. Si se publican, cualquiera en
   - `aplicacion` (`internal: true`): proxy y API.
   - `datos` (`internal: true`): API y base.
 - El proxy **no** llega a la base (no comparten red), y la API no tiene salida a internet.
-- El grupo de seguridad `sg-radiou-web` solo abre el 80 (0.0.0.0/0) y el 22 (IP del administrador).
+- El grupo de seguridad `RadioU-web-SG` solo abre el 80 (0.0.0.0/0) y el 22 (IP del administrador).
 - Son **dos barreras**: si se quitara solo la del grupo de seguridad, el 3000 y el 5432 seguirían cerrados porque Docker no los publica. Si se quitara solo la de Docker (con un `ports:`), el grupo de seguridad seguiría bloqueándolos.
 
 ## Alternativas descartadas

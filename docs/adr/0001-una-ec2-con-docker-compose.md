@@ -7,7 +7,7 @@
 RadioU tiene tres contenedores: `proxy` (Nginx), `api` (Node.js + Express) y `db` (PostgreSQL 17). El grupo tiene dos integrantes y créditos limitados. El sistema se usa en clases, pruebas y la sustentación.
 
 ## Decisión
-Correr los tres contenedores con el mismo `docker-compose.yml` de local en una sola instancia EC2 t3.micro (Ubuntu 24.04), en la subred pública de `radiou-vpc`. La instancia se **detiene** (no se termina) cuando no se usa.
+Correr los tres contenedores con el mismo `docker-compose.yml` de local en una sola instancia EC2 t3.micro (Ubuntu 24.04), en la subred pública de `RadioU-vpc`. La instancia se **detiene** (no se termina) cuando no se usa.
 
 ## Alternativas descartadas
 - **ECS Fargate + RDS:** RDS solo ya cuesta más de 12 USD/mes encendido. No cumple el RNF-06 (≤ 2 USD/mes).

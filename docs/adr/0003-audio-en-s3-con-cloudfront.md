@@ -6,7 +6,7 @@
 ## Contexto
 RadioU es el único proyecto donde **el archivo pesa**: cada episodio de podcast pesa unos 40 MB, y los oyentes están dentro y fuera del campus. El rubro que más sorprende en la factura de AWS es la **transferencia de salida a internet** (DTO), no el cómputo. Hay que decidir desde dónde se sirve el audio.
 
-**Precios de referencia (us-east-1, consultados en diciembre de 2026):**
+**Precios de referencia (EE. UU., us-east-1 y us-east-2 tienen la misma tarifa; consultados en diciembre de 2026):**
 | Concepto | Precio |
 |---|---|
 | Salida a internet desde EC2 o S3 | 0,09 USD/GB. Los primeros 100 GB/mes son gratis, sumando **todos** los servicios de la cuenta |

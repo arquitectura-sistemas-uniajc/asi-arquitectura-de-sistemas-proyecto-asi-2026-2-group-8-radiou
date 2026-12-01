@@ -2,25 +2,28 @@
 
 Diagrama: [red.drawio](red.drawio) · ![Plan de red](red.png)
 
-> ⚠️ Antes de entregar: comparen los CIDR, los nombres y la zona con la consola (VPC → Your VPCs → Resource map, y EC2 → Security Groups). Si el asistente creó la subred pública como `10.0.0.0/20`, corrijan este archivo y el diagrama.
+> Valores tomados de la cuenta real con `aws ec2 describe-subnets` y `describe-security-groups` (2026-12-01).
 
 ## VPC y subredes (AWS)
 
 | Recurso | Valor | Para qué |
 |---|---|---|
-| VPC | `radiou-vpc` · 10.0.0.0/16 · us-east-1 | Red aislada del proyecto |
-| Subred pública | 10.0.1.0/24 · us-east-1a · IP pública automática | Aloja la EC2 `radiou-web` |
-| Subred privada | 10.0.2.0/24 · us-east-1a | Sin recursos; reservada para la base si pasa a RDS (ADR 0001) |
-| Internet Gateway | `radiou-igw` | Entrada y salida a internet de la subred pública |
+| VPC | `RadioU-vpc` · 10.0.0.0/16 · us-east-2 | Red aislada del proyecto |
+| Subred pública 1 | `RadioU-subnet-public1-us-east-2a` · 10.0.0.0/20 | Aloja la EC2 (IP privada 10.0.5.104) |
+| Subred pública 2 | `RadioU-subnet-public2-us-east-2b` · 10.0.16.0/20 | Sin recursos; segunda zona para un balanceador futuro |
+| Subred privada 1 | `RadioU-subnet-private1-us-east-2a` · 10.0.128.0/20 | Sin recursos; reservada para la base si pasa a RDS (ADR 0001) |
+| Subred privada 2 | `RadioU-subnet-private2-us-east-2b` · 10.0.144.0/20 | Sin recursos; segunda zona para RDS Multi-AZ |
+| Internet Gateway | `RadioU-igw` | Entrada y salida a internet de la subred pública |
 | NAT Gateway | Ninguno | Cobra por hora; la subred privada no necesita salir a internet |
 
 ## Tablas de rutas
 
 | Tabla | Destino | Objetivo | Asociada a |
 |---|---|---|---|
-| pública | 10.0.0.0/16 | local | Subred pública |
-| pública | 0.0.0.0/0 | `radiou-igw` | Subred pública. **Esta ruta es la que la hace pública** |
-| privada | 10.0.0.0/16 | local | Subred privada (sin ruta a internet) |
+| `RadioU-rtb-public` | 10.0.0.0/16 | local | Subredes públicas 1 y 2 |
+| `RadioU-rtb-public` | 0.0.0.0/0 | `RadioU-igw` | Subredes públicas. **Esta ruta es la que las hace públicas** |
+| `RadioU-rtb-private1-us-east-2a` | 10.0.0.0/16 | local | Subred privada 1 (sin ruta a internet) |
+| `RadioU-rtb-private2-us-east-2b` | 10.0.0.0/16 | local | Subred privada 2 (sin ruta a internet) |
 
 ## Redes dentro de la EC2 (Docker)
 
@@ -34,14 +37,14 @@ Diagrama: [red.drawio](red.drawio) · ![Plan de red](red.png)
 
 | # | Origen → Destino | Puerto | Dónde se controla | Acción | Justificación |
 |---|---|---|---|---|---|
-| R1 | Internet 0.0.0.0/0 → EC2 | TCP 80 | SG `sg-radiou-web`, entrada | Permitir | Los usuarios entran a la web y a `/api/` por el proxy, el único puerto publicado (ADR 0002) |
-| R2 | IP del administrador/32 → EC2 | TCP 22 | SG `sg-radiou-web`, entrada | Permitir | Solo el equipo del administrador entra por SSH a operar Docker |
+| R1 | Internet 0.0.0.0/0 → EC2 | TCP 80 | SG `RadioU-web-SG`, entrada | Permitir | Los usuarios entran a la web y a `/api/` por el proxy, el único puerto publicado (ADR 0002) |
+| R2 | 179.238.3.208/32 (administrador) → EC2 | TCP 22 | SG `RadioU-web-SG`, entrada | Permitir | Solo el equipo del administrador entra por SSH a operar Docker |
 | R3 | proxy → api | TCP 3000 | Red Docker `aplicacion` | Permitir | El proxy reenvía `/api/`. La API no tiene `ports:` |
 | R4 | api → db | TCP 5432 | Red Docker `datos` | Permitir | Solo la API consulta la base. La db no tiene `ports:` |
 | R5 | proxy → db | TCP 5432 | Redes Docker | Imposible | No comparten red: el proxy no puede ni resolver `db` |
 | R6 | api → internet | Cualquiera | Red `aplicacion` con `internal: true` | Imposible | Si la API fuera comprometida, no podría sacar datos hacia afuera |
 | R7 | Internet → EC2 TCP 3000, 5432 y otros | — | SG (no hay regla) + Docker (no publica) | Denegar | Dos barreras: `curl IP:3000` → timeout; `Test-NetConnection IP -Port 5432` → `False` |
-| R8 | EC2 → Internet | Todo, salida | SG `sg-radiou-web`, salida | Permitir | apt y Docker Hub (solo el proxy y el host usan la salida) |
+| R8 | EC2 → Internet | Todo, salida | SG `RadioU-web-SG`, salida | Permitir | apt y Docker Hub (solo el proxy y el host usan la salida) |
 | R9 | Oyente → CloudFront → S3 | TCP 443 HTTPS | Fuera de la VPC; política del bucket con OAC | Permitir solo a CloudFront | El audio no pasa por la VPC. El bucket bloquea el acceso público y solo CloudFront lo lee (ADR 0003). *Se crea en la siguiente fase* |
 
 ## La base de datos no tiene camino desde internet
